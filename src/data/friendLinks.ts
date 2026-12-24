@@ -20,7 +20,7 @@ export const friendLinks: FriendLink[] = [
 	},{
 		name: "lanips",
 		url: "https://lanips-homepage.vercel.app/",
-		description: "同クラなのに、リアルでは話したことない。",
+		description: "同クラ、den2djの方、すごい人",
 		icon: "https://lanips-homepage.vercel.app/favicon.svg",
 	},{
 		name: "しー",
