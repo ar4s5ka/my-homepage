@@ -1,6 +1,6 @@
 ﻿---
 import Layout from '../layouts/Layout.astro';
-import AsciiRain from '../components/AsciiRain.astro';
+import AsciiWeather from '../components/AsciiWeather.astro';
 import PostList from '../components/PostList.astro';
 import { socialLinks } from '../data/socialLinks';
 import { blogPosts } from '../data/blogPosts';
@@ -16,7 +16,7 @@ const githubUsername = 'ar4s5ka';
         {socialLinks.map(link => <a href={link.href} target="_blank" rel="noopener noreferrer">{link.name}<span class="external" aria-hidden="true"> ↗</span></a>)}
       </div>
     </div>
-    <AsciiRain />
+    <AsciiWeather />
   </section>
   <div class="journal-grid">
     <section aria-labelledby="writing-title">
@@ -74,7 +74,7 @@ const githubUsername = 'ar4s5ka';
   }
   @media (max-width: 650px) {
     .intro { grid-template-columns: minmax(0, 1fr); gap: 36px; padding-block: 48px; }
-    .intro :global(ascii-rain) { width: min(100%, 300px); justify-self: center; }
+    .intro :global(ascii-weather) { width: min(100%, 300px); justify-self: center; }
     .journal-grid { grid-template-columns: minmax(0, 1fr); gap: 40px; }
     .contributions { margin-top: 40px; }
     .friends li { grid-template-columns: minmax(0, 1fr); gap: 5px; }

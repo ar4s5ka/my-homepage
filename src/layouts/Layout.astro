@@ -2,7 +2,7 @@
 import { ClientRouter } from 'astro:transitions';
 import { socialLinks } from '../data/socialLinks';
 interface Props { title: string; description?: string }
-const { title, description = 'あらすかのほめぱげ。勉強中のこと、書いたもの、友達のサイト。' } = Astro.props;
+const { title, description = 'あらすかのほめぱげ。勉強中のこと、書いたもの、知人のサイト。' } = Astro.props;
 const path = Astro.url.pathname.replace(/\/$/, '') || '/';
 const navigation = [{ href: '/', label: 'Home' }, { href: '/blog', label: 'Blog' }, { href: '/about', label: 'About' }];
 ---

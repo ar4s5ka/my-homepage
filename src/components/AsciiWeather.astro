@@ -3,39 +3,47 @@ import { Rain } from './asciiRain';
 const still = new Rain().render();
 ---
 
-<ascii-rain>
+<ascii-weather>
   <figure aria-label="風に流れる雨と、水面に広がる波紋のアスキーアート">
     <pre aria-hidden="true">{still}</pre>
     <figcaption>
-      <span>雨、ときどき波紋</span>
-      <button type="button" hidden>雨を止める</button>
+      <span>ランダムウェザー</span>
+      <button type="button" hidden>動きを止める</button>
     </figcaption>
   </figure>
-</ascii-rain>
+</ascii-weather>
 
 <script>
   import { Rain } from './asciiRain';
+  import { SunnySky } from './asciiSunny';
 
-  class AsciiRain extends HTMLElement {
+  class AsciiWeather extends HTMLElement {
     private cleanup?: () => void;
 
     connectedCallback() {
       this.cleanup?.();
       const pre = this.querySelector('pre')!;
       const button = this.querySelector('button')!;
-      const rain = new Rain();
+      // Choose in the browser: a static build must not pick one for all visitors.
+      const sunny = Math.random() < 0.5;
+      const weather = sunny ? new SunnySky() : new Rain();
+      this.dataset.weather = sunny ? 'sunny' : 'rain';
+      this.querySelector('figure')!.setAttribute('aria-label', sunny
+        ? 'ランダムウェザー：晴れ'
+        : 'ランダムウェザー：雨');
+      this.querySelector('figcaption span')!.textContent = sunny ? '晴れ' : '雨';
       const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
       let paused = motion.matches;
       let visible = false;
       let frame = 0;
       let last = 0;
-      pre.textContent = rain.render();
+      pre.textContent = weather.render();
       button.hidden = false;
 
       const draw = (now: number) => {
         if (now - last >= 1000 / 24) {
-          rain.step(Math.min(0.1, (now - last) / 1000));
-          pre.textContent = rain.render();
+          weather.step(Math.min(0.1, (now - last) / 1000));
+          pre.textContent = weather.render();
           last = now;
         }
         frame = requestAnimationFrame(draw);
@@ -43,7 +51,7 @@ const still = new Rain().render();
       const stop = () => { cancelAnimationFrame(frame); frame = 0; };
       const sync = () => {
         stop();
-        button.textContent = paused ? '雨を動かす' : '雨を止める';
+        button.textContent = paused ? '動きを再開' : '動きを止める';
         if (!paused && visible && !document.hidden) {
           last = performance.now();
           frame = requestAnimationFrame(draw);
@@ -76,11 +84,11 @@ const still = new Rain().render();
     disconnectedCallback() { this.cleanup?.(); }
   }
 
-  if (!customElements.get('ascii-rain')) customElements.define('ascii-rain', AsciiRain);
+  if (!customElements.get('ascii-weather')) customElements.define('ascii-weather', AsciiWeather);
 </script>
 
 <style>
-  ascii-rain {
+  ascii-weather {
     display: block;
     min-width: 0;
     container-type: inline-size;
