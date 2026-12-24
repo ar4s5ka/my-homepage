@@ -31,7 +31,7 @@ const still = new Rain().render();
       this.querySelector('figure')!.setAttribute('aria-label', sunny
         ? 'ランダムウェザー：晴れ'
         : 'ランダムウェザー：雨');
-      this.querySelector('figcaption span')!.textContent = sunny ? '晴れ' : '雨';
+      this.querySelector('figcaption span')!.textContent = sunny ? '晴れ(更新でランダムに変化)' : '雨(更新でランダムに変化)';
       const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
       let paused = motion.matches;
       let visible = false;
