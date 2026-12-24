@@ -2,10 +2,6 @@ export interface FriendLink {
 	name: string;
 	url: string;
 	description?: string;
-	// サイト本体のfaviconを手動で確認して控えたもの(任意)。
-	// 未指定の場合はDuckDuckGo/Googleのアイコン取得サービスにフォールバックする。
-	// 相手のサイトへ自動アクセスしたくないため、新しいリンクを追加したときは
-	// ブラウザの開発者ツールなどで一度だけ確認して手動で設定してください。
 	icon?: string;
 }
 

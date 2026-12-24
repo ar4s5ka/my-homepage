@@ -85,9 +85,6 @@ const latestPost = blogPosts[0];
 	</section>
 
 	<script>
-		// icons.duckduckgo.com / google の favicon 取得元は、favicon が見つからない場合でも
-		// 200扱いで汎用プレースホルダー画像を返すことがある(HTTPステータスは404でも<img>は普通に読み込める)。
-		// そのため onerror では検知できず、既知のプレースホルダーのサイズ(ddg: 48x48, google: 16x16)で判定する。
 		function initFriendFavicons() {
 			document.querySelectorAll<HTMLImageElement>('.friend-favicon').forEach((img) => {
 				const isPlaceholder = () => {

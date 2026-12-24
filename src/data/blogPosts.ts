@@ -5,7 +5,7 @@ export interface BlogPost {
 	url: string;
 }
 
-// 新しい記事を先頭に追加してください(先頭 = 最新)
+// 新しい記事を先頭に追加
 export const blogPosts: BlogPost[] = [
 	{
 		platform: "note",

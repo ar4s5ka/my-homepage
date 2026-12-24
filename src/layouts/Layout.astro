@@ -260,7 +260,7 @@ const { title, description = "Home" } = Astro.props;
 		overflow-x: hidden;
 	}
 
-	/* --- ニューラルネットワーク風の背景(ノード + エッジ) --- */
+	/* ニューラルネットワーク風の背景 */
 	.network-bg {
 		position: fixed;
 		inset: 0;
@@ -288,7 +288,7 @@ const { title, description = "Home" } = Astro.props;
 		50% { opacity: 1; }
 	}
 
-	/* --- 全結合ニューラルネットワーク図(装飾) --- */
+	/* 全結合ニューラルネットワーク図*/
 	.nn-diagram {
 		position: fixed;
 		inset: 0;
@@ -530,13 +530,6 @@ const { title, description = "Home" } = Astro.props;
 		transition-duration: 0.08s;
 	}
 
-	/* --- スクロールリビール(カード/リストアイテム共通) ---
-	   :root.js-revealが初期HTMLパース時点で同期的に付与されるため、
-	   JS未実行のまま最初のフレームが描画される(=中身が消えたまま固まる)ことはない。
-	   translate/scale/rotateは`transform`(hover/activeで使用中)とは独立したCSSプロパティなので、
-	   ホバー時の見た目と干渉しない。また`clip-path`と違いIntersectionObserverの可視率計算に
-	   影響しない(clip-pathで隠すと「隠れているせいで交差率が閾値を超えず、永遠に表示されない」
-	   というデッドロックが起きたため、この方式に変更した)。 */
 	:global(html.js-reveal) main :global(.card),
 	:global(html.js-reveal) main :global(.post-item) {
 		opacity: 0;
@@ -569,7 +562,7 @@ const { title, description = "Home" } = Astro.props;
 		margin: 0 0 0.75rem;
 	}
 
-	/* Persona風: タイトル左に斜めのアクセントティック */
+	/* Persona風 */
 	main :global(.card-title)::before {
 		content: "";
 		position: absolute;
