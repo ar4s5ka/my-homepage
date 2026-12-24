@@ -1,0 +1,15 @@
+﻿---
+import type { BlogPost } from '../data/blogPosts';
+interface Props { posts: BlogPost[] }
+const { posts } = Astro.props;
+---
+<ul class="post-list">
+  {posts.map(post => <li><a href={post.url} target="_blank" rel="noopener noreferrer"><span>{post.title}</span><span class="post-platform">{post.label} <span aria-hidden="true">↗</span></span></a></li>)}
+</ul>
+<style>
+  .post-list { list-style: none; padding: 0; margin: 0; }
+  li { border-bottom: 1px solid var(--rule); }
+  a { display: flex; align-items: baseline; justify-content: space-between; gap: 1.5rem; padding-block: 21px; text-decoration: none; }
+  a > span:first-child { text-decoration: underline; overflow-wrap: anywhere; }
+  .post-platform { font: 0.75rem var(--mono); color: var(--text-muted); white-space: nowrap; }
+</style>

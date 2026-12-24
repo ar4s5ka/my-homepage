@@ -1,114 +1,38 @@
----
+﻿---
 import Layout from '../layouts/Layout.astro';
 import { techStack } from '../data/techStack';
 ---
-
-<Layout title="About | ほめぱげ">
-	<img src="/images/IMG_0081.jpeg" alt="プロフィール写真" class="profile-img" />
-	<h1>自己紹介</h1>
-	<p>B1のあらすかです。最近はsplatoon3にはまっている。</p>
-
-	<section class="card-grid">
-		<div class="card card-wide">
-			<h2 class="card-title">使える/学んでる技術</h2>
-			<div class="tech-categories">
-				{techStack.map((category) => (
-					<div class="tech-category">
-						<h3 class="tech-category-title">{category.label}</h3>
-						<div class="tech-grid">
-							{category.items.map((item) => {
-								const iconSrc = item.icon.startsWith("http") || item.icon.startsWith("/")
-									? item.icon
-									: `https://cdn.simpleicons.org/${item.icon}`;
-								return (
-									<div class="tech-item">
-										<span class="tech-icon-frame">
-											<img
-												src={iconSrc}
-												alt=""
-												class="tech-icon"
-												width="18"
-												height="18"
-												loading="lazy"
-												onerror="this.style.visibility='hidden'"
-											/>
-										</span>
-										<span class="tech-name">{item.name}</span>
-									</div>
-								);
-							})}
-						</div>
-					</div>
-				))}
-			</div>
-		</div>
-	</section>
+<Layout title="About | ほめぱげ" description="B1のあらすかです。興味のあることや、使っている・学んでいる技術について。">
+  <div class="page-intro profile">
+    <div><h1>あらすかです。</h1><p>B1。最近はSplatoon 3にはまっています。<br />ディープラーニングを勉強しています。</p></div>
+    <img src="/images/icon1.png" alt="あらすかのアイコン" width="128" height="128" class="profile-img" />
+  </div>
+  <section aria-labelledby="interests-title" class="interests">
+    <div class="section-heading"><h2 id="interests-title">興味のあること</h2></div>
+    <p>ローカルLLMをつくることが目標です。ハッカソンにも出てみたい。</p>
+  </section>
+  <section aria-labelledby="tech-title">
+    <div class="section-heading"><h2 id="tech-title">使っているもの・学んでいるもの</h2></div>
+    <div class="tech-categories">{techStack.map(category => (
+      <div class="tech-category"><h3>{category.label}</h3><ul>{category.items.map(item => <li>{item.name}</li>)}</ul></div>
+    ))}</div>
+  </section>
 </Layout>
-
 <style>
-	.profile-img {
-		width: 120px;
-		height: 120px;
-		border-radius: 50%;
-		object-fit: cover;
-		box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-	}
-
-	.tech-categories {
-		display: flex;
-		flex-direction: column;
-		gap: 1rem;
-	}
-
-	.tech-category-title {
-		font-family: "JetBrains Mono", monospace;
-		font-size: 0.8rem;
-		color: var(--text-muted);
-		margin: 0 0 0.5rem;
-	}
-
-	.tech-grid {
-		display: grid;
-		grid-template-columns: repeat(3, 1fr);
-		gap: 0.6rem 1rem;
-	}
-
-	.tech-item {
-		display: flex;
-		align-items: center;
-		gap: 0.55rem;
-		min-width: 0;
-	}
-
-	.tech-icon-frame {
-		flex-shrink: 0;
-		width: 32px;
-		height: 32px;
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		background: #ffffff;
-		border: 1px solid rgba(255, 255, 255, 0.12);
-		border-radius: 8px;
-	}
-
-	.tech-icon {
-		width: 18px;
-		height: 18px;
-		object-fit: contain;
-	}
-
-	.tech-name {
-		font-family: "JetBrains Mono", monospace;
-		font-size: 0.82rem;
-		color: var(--text-color);
-		overflow-wrap: break-word;
-		min-width: 0;
-	}
-
-	@media (max-width: 520px) {
-		.tech-grid {
-			grid-template-columns: repeat(2, 1fr);
-		}
-	}
+  .profile { display: flex; justify-content: space-between; align-items: center; gap: 32px; }
+  .profile-img { width: 128px; height: 128px; object-fit: cover; border-radius: 50%; }
+  section { max-width: 720px; }
+  .interests { margin-bottom: 40px; }
+  .interests p { color: #c2c5be; margin-top: 20px; font-size: 0.95rem; }
+  .tech-category { display: grid; grid-template-columns: 130px minmax(0, 1fr); gap: 24px; padding-block: 24px; border-bottom: 1px solid var(--rule); }
+  .tech-category h3 { margin: 0; font-size: 0.85rem; color: var(--text-muted); font-weight: 400; }
+  .tech-category ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 12px 28px; }
+  .tech-category li { font: 0.85rem/1.85 var(--mono); }
+  @media (max-width: 600px) {
+    .profile { align-items: flex-start; gap: 20px; }
+    .profile h1 { font-size: 1.6rem; }
+    .profile-img { width: 72px; height: 72px; }
+    .profile p { font-size: 0.85rem; }
+    .tech-category { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  }
 </style>

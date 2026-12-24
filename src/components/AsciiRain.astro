@@ -1,0 +1,121 @@
+---
+import { Rain } from './asciiRain';
+const still = new Rain().render();
+---
+
+<ascii-rain>
+  <figure aria-label="風に流れる雨と、水面に広がる波紋のアスキーアート">
+    <pre aria-hidden="true">{still}</pre>
+    <figcaption>
+      <span>雨、ときどき波紋</span>
+      <button type="button" hidden>雨を止める</button>
+    </figcaption>
+  </figure>
+</ascii-rain>
+
+<script>
+  import { Rain } from './asciiRain';
+
+  class AsciiRain extends HTMLElement {
+    private cleanup?: () => void;
+
+    connectedCallback() {
+      this.cleanup?.();
+      const pre = this.querySelector('pre')!;
+      const button = this.querySelector('button')!;
+      const rain = new Rain();
+      const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+      let paused = motion.matches;
+      let visible = false;
+      let frame = 0;
+      let last = 0;
+      pre.textContent = rain.render();
+      button.hidden = false;
+
+      const draw = (now: number) => {
+        if (now - last >= 1000 / 24) {
+          rain.step(Math.min(0.1, (now - last) / 1000));
+          pre.textContent = rain.render();
+          last = now;
+        }
+        frame = requestAnimationFrame(draw);
+      };
+      const stop = () => { cancelAnimationFrame(frame); frame = 0; };
+      const sync = () => {
+        stop();
+        button.textContent = paused ? '雨を動かす' : '雨を止める';
+        if (!paused && visible && !document.hidden) {
+          last = performance.now();
+          frame = requestAnimationFrame(draw);
+        }
+      };
+      const toggle = () => { paused = !paused; sync(); };
+      const onMotion = () => { paused = motion.matches; sync(); };
+      const observer = new IntersectionObserver(([entry]) => {
+        visible = entry.isIntersecting;
+        sync();
+      });
+      observer.observe(this);
+      button.addEventListener('click', toggle);
+      motion.addEventListener('change', onMotion);
+      document.addEventListener('visibilitychange', sync);
+      window.addEventListener('pagehide', stop);
+      window.addEventListener('pageshow', sync);
+      sync();
+      this.cleanup = () => {
+        stop();
+        observer.disconnect();
+        button.removeEventListener('click', toggle);
+        motion.removeEventListener('change', onMotion);
+        document.removeEventListener('visibilitychange', sync);
+        window.removeEventListener('pagehide', stop);
+        window.removeEventListener('pageshow', sync);
+      };
+    }
+
+    disconnectedCallback() { this.cleanup?.(); }
+  }
+
+  if (!customElements.get('ascii-rain')) customElements.define('ascii-rain', AsciiRain);
+</script>
+
+<style>
+  ascii-rain {
+    display: block;
+    min-width: 0;
+    container-type: inline-size;
+  }
+  figure { margin: 0; }
+  pre {
+    margin: 0;
+    color: #98a9ad;
+    font-family: var(--mono, monospace);
+    font-size: clamp(5px, 3.3cqw, 10px);
+    font-variant-ligatures: none;
+    line-height: 1.35;
+    letter-spacing: 0;
+    white-space: pre;
+    user-select: none;
+  }
+  figcaption {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 0.75rem;
+    color: var(--text-muted);
+    font-size: 0.7rem;
+  }
+  button {
+    border: 0;
+    padding: 0.25rem 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+    cursor: pointer;
+  }
+  button:hover { color: var(--text-color); }
+  button:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
+</style>
