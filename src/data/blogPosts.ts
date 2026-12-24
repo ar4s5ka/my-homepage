@@ -17,5 +17,11 @@ export const blogPosts: BlogPost[] = [
 		label: "note",
 		title: "大学へ",
 		url: "https://note.com/aaaaarsuka/n/n9436f7a91a30",
+	},{
+		platform: "qiita",
+		label: "qiita",
+		title: "楕円曲線暗号の実装",
+		url: "https://qiita.com/ara5uka/items/ff7202603dfd27979f8b",
 	}
+
 ];
