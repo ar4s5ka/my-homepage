@@ -1,16 +1,20 @@
-# Astro Starter Kit: Minimal
+# あらすかのほめぱげ
+
+Astroで作成した個人ホームページです。自己紹介、記事、リンク集、東京駅付近の天気に合わせたASCIIアートを掲載しています。
+
+公開サイト：https://my-homepage-rose-nine.vercel.app/
 
 ## 東京駅付近のASCII天気
 
 Open-Meteoの天気を取得し、晴れの昼は太陽、晴れの夜は月・星、曇り・霧は雲、雨・雷雨は雨、雪は雪だるまを表示します。
 昼夜はAPIの日の出・日の入り時刻と現在時刻で判定します。夜空は `references/ascii_night.py`、曇りと雪もそれぞれのPythonをブラウザ用に移植しています。
 
-### ローカルで表示
+## ローカルで表示
 
-PowerShellで実行します。APIキー・会員登録・Pythonの起動は不要です。
+Node.js 22.12.0以上とnpmが必要です。このREADMEと同じディレクトリで実行します。天気表示にAPIキー・会員登録・Pythonの起動は不要です。
 
 ```powershell
-cd C:\Users\xnoda\Documents\dev\my-homepage
+npm install
 npm run dev
 ```
 
@@ -20,10 +24,10 @@ npm run dev
 
 `current` はモデルに基づく天気情報です。表示時刻はデータの有効時刻であり、取得した瞬間や観測所の実測時刻とは限りません。
 
-### Vercelで公開
+## Vercelで公開
 
 1. VercelでGitリポジトリをインポートします。`package.json` のある `my-homepage` をプロジェクトのルートに選び、Framework Presetは **Astro** を指定します。
-2. デプロイします。天気API用の環境変数は不要です。OpenWeather版を公開済みの場合は今回のコードで再デプロイしてください。
+2. デプロイします。天気API用の環境変数は不要です。公開済みのサイトを更新するときは、変更を反映したデプロイを行います。
 
 サイトは静的に配信し、`/api/weather` だけVercel Functionで実行します。アクセス時にOpen-Meteoから取得し、成功時はVercel CDNで10分キャッシュします。
 同じサーバーインスタンスでは同時リクエストをまとめ、取得結果やエラーを10分間再利用して連続アクセスを抑えます。エラーはCDNにはキャッシュしません。
@@ -31,7 +35,7 @@ npm run dev
 Vercelアダプターがビルドと配信設定を生成します。Output DirectoryなどはAstroの自動設定を使ってください。
 参考：[AstroのVercelアダプター](https://docs.astro.build/en/guides/integrations-guide/vercel/)、[Vercelのキャッシュ](https://vercel.com/docs/caching/cache-control-headers)。
 
-### 出典と利用条件
+## 出典と利用条件
 
 天気の横にOpen-Meteoへのリンク、CC BY 4.0へのリンク、天気コードを日本語・ASCIIアートに変換した旨を表示しています。APIのJSONにも出典・ライセンス・加工内容を含めています。
 データの提供元によるサイトの推奨・公認を示すものではありません。
@@ -43,52 +47,50 @@ CDNやインスタンス内のキャッシュは、全リージョン・全イ�
 
 確認日：2026-12-27。参考：[Open-Meteoの利用条件](https://open-meteo.com/en/terms)、[ライセンス](https://open-meteo.com/en/licence)、[Vercel Hobby](https://vercel.com/docs/plans/hobby)、[Fair Use](https://vercel.com/docs/limits/fair-use-guidelines)。
 
-### Pythonの取得スクリプト
+### 利用量の確認
 
-`API/openweather.py` は以前のOpenWeather版の練習用スクリプトとして残しています。Webサイトからは使用しません。単独実行には `requests` と `OPENWEATHER_API_KEY` が必要です。
-実行すると `public/weather.json` を生成しますが、ホームページは `/api/weather` を使うため、このファイルや `--watch` の起動は不要です。
+Vercelの管理画面で次の項目を確認します。
 
-切り替え・描画のテストは `npm test`、Pythonの通信と保存のテストは `..\.venv\Scripts\python.exe tests/test_openweather.py` で実行できます。
-APIの仕様：[Open-Meteoの天気API・WMOコード](https://open-meteo.com/en/docs)。
+| 確認するもの | 場所 |
+| :--- | :--- |
+| 配信リクエスト・通信量などのVercel利用量 | Usage |
+| サイトからOpen-Meteoを呼び出した回数 | プロジェクトのObservability → External APIs → `api.open-meteo.com` |
 
-```sh
-npm create astro@latest -- --template minimal
-```
+期間を選んで確認してください。サイトの表示回数と天気の取得回数は、キャッシュのため一致しません。External APIsの回数は、このサイトからのリクエストを確認するもので、共有IP全体の残り枠ではありません。
+参考：[Vercel Observability](https://vercel.com/docs/observability/insights)。
 
-> 🧑‍🚀 **Seasoned astronaut?** Delete this file. Have fun!
-
-## 🚀 Project Structure
-
-Inside of your Astro project, you'll see the following folders and files:
+## 主な構成
 
 ```text
 /
-├── public/
+├── public/                      # 画像・アイコンなど
+├── references/                  # ASCIIアートの元となるPythonコード
 ├── src/
-│   └── pages/
-│       └── index.astro
+│   ├── components/              # 天気アートや共通UI
+│   ├── data/                    # 記事・プロフィール・リンクのデータ
+│   ├── layouts/                 # ページ共通レイアウト
+│   ├── pages/                   # Home・About・Blog
+│   │   └── api/weather.ts       # ブラウザ向けの天気API
+│   └── server/openmeteo.ts      # Open-Meteoからの取得・キャッシュ
+├── tests/                       # 天気判定・描画・APIのテスト
+├── astro.config.mjs             # Astro・Vercelアダプターの設定
 └── package.json
 ```
 
-Astro looks for `.astro` or `.md` files in the `src/pages/` directory. Each page is exposed as a route based on its file name.
+`references/` はアートの参考資料です。Webサイトでは `src/components/ascii*.ts` に移植したコードを使います。
 
-There's nothing special about `src/components/`, but that's where we like to put any Astro/React/Vue/Svelte/Preact components.
+## コマンド
 
-Any static assets, like images, can be placed in the `public/` directory.
+このREADMEと同じディレクトリで実行します。
 
-## 🧞 Commands
+| コマンド | 内容 |
+| :--- | :--- |
+| `npm install` | 依存パッケージをインストール |
+| `npm run dev` | ローカルの開発サーバーを起動 |
+| `npm run build` | Vercel向けの静的ページとFunctionをビルド |
+| `npm test` | 天気の切り替え、ASCII描画、APIの応答・キャッシュをテスト |
 
-All commands are run from the root of the project, from a terminal:
+## 参考
 
-| Command                   | Action                                           |
-| :------------------------ | :----------------------------------------------- |
-| `npm install`             | Installs dependencies                            |
-| `npm run dev`             | Starts local dev server at `localhost:4321`      |
-| `npm run build`           | Build your production site to `./dist/`          |
-| `npm run preview`         | Preview your build locally, before deploying     |
-| `npm run astro ...`       | Run CLI commands like `astro add`, `astro check` |
-| `npm run astro -- --help` | Get help using the Astro CLI                     |
-
-## 👀 Want to learn more?
-
-Feel free to check [our documentation](https://docs.astro.build) or jump into our [Discord server](https://astro.build/chat).
+- [Astro公式ドキュメント](https://docs.astro.build/)
+- [Open-Meteoの天気API・WMOコード](https://open-meteo.com/en/docs)
