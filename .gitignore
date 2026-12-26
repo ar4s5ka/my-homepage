@@ -16,6 +16,14 @@ pnpm-debug.log*
 # environment variables
 .env
 .env.production
+.env.*
+!.env.example
+.vercel/
+
+# generated weather feed (contains no API key)
+public/weather.json
+public/weather.json.tmp
+__pycache__/
 
 # macOS-specific files
 .DS_Store

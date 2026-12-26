@@ -1,21 +1,42 @@
 ---
-import { Rain } from './asciiRain';
-const still = new Rain().render();
+const still = Array.from({ length: 22 }, () => ' '.repeat(48)).join('\n');
 ---
 
-<ascii-weather>
-  <figure aria-label="風に流れる雨と、水面に広がる波紋のアスキーアート">
+<ascii-weather data-weather-url={`${import.meta.env.BASE_URL}api/weather`}>
+  <figure aria-label="東京駅付近の天気を読み込み中">
     <pre aria-hidden="true">{still}</pre>
     <figcaption>
-      <span>ランダムウェザー</span>
+      <span role="status">東京駅付近 · 天気を読み込み中</span>
       <button type="button" hidden>動きを止める</button>
     </figcaption>
+    <div class="weather-details"><time class="clock"></time><span class="observed"></span></div>
+    <div class="weather-source">
+      <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Weather data by Open-Meteo.com</a>
+      · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>
+      <span>天気コードを日本語表記・ASCIIアートに変換しています。</span>
+    </div>
+    <noscript>天気の表示にはJavaScriptを有効にしてください。</noscript>
   </figure>
 </ascii-weather>
 
 <script>
   import { Rain } from './asciiRain';
   import { SunnySky } from './asciiSunny';
+  import { CloudySky } from './asciiCloudy';
+  import { Snow } from './asciiSnow';
+  import { NightSky } from './asciiNight';
+  import { parseWeather, isFreshWeather, selectWeatherScene } from './weather';
+  import type { WeatherData, WeatherScene } from './weather';
+
+  const scenes = { sunny: SunnySky, night: NightSky, cloudy: CloudySky, rain: Rain, snow: Snow };
+  const sceneNames = { sunny: '晴れ', night: '晴れ・夜', cloudy: '曇り・霧', rain: '雨', snow: '雪' };
+  const blank = Array.from({ length: 22 }, () => ' '.repeat(48)).join('\n');
+  const clockFormat = new Intl.DateTimeFormat('ja-JP', {
+    timeZone: 'Asia/Tokyo', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
+  });
+  const observedFormat = new Intl.DateTimeFormat('ja-JP', {
+    timeZone: 'Asia/Tokyo', hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
+  });
 
   class AsciiWeather extends HTMLElement {
     private cleanup?: () => void;
@@ -24,24 +45,24 @@ const still = new Rain().render();
       this.cleanup?.();
       const pre = this.querySelector('pre')!;
       const button = this.querySelector('button')!;
-      // Choose in the browser: a static build must not pick one for all visitors.
-      const sunny = Math.random() < 0.5;
-      const weather = sunny ? new SunnySky() : new Rain();
-      this.dataset.weather = sunny ? 'sunny' : 'rain';
-      this.querySelector('figure')!.setAttribute('aria-label', sunny
-        ? 'ランダムウェザー：晴れ'
-        : 'ランダムウェザー：雨');
-      this.querySelector('figcaption span')!.textContent = sunny ? '晴れ(更新でランダムに変化)' : '雨(更新でランダムに変化)';
+      const caption = this.querySelector('figcaption span')!;
+      const observed = this.querySelector('.observed')!;
+      const clock = this.querySelector<HTMLTimeElement>('.clock')!;
+      let data: WeatherData | null = null;
+      let scene: WeatherScene | null = null;
+      let weather: { step(dt: number): void; render(): string } | null = null;
+      let failed = false;
+      let refreshing = false;
+      let lastAttempt = -Infinity;
+      const controller = new AbortController();
       const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
       let paused = motion.matches;
       let visible = false;
       let frame = 0;
       let last = 0;
-      pre.textContent = weather.render();
-      button.hidden = false;
 
       const draw = (now: number) => {
-        if (now - last >= 1000 / 24) {
+        if (weather && now - last >= 1000 / 24) {
           weather.step(Math.min(0.1, (now - last) / 1000));
           pre.textContent = weather.render();
           last = now;
@@ -52,10 +73,62 @@ const still = new Rain().render();
       const sync = () => {
         stop();
         button.textContent = paused ? '動きを再開' : '動きを止める';
-        if (!paused && visible && !document.hidden) {
+        if (weather && !paused && visible && !document.hidden) {
           last = performance.now();
           frame = requestAnimationFrame(draw);
         }
+      };
+      const update = () => {
+        const now = new Date();
+        clock.dateTime = now.toISOString();
+        clock.textContent = `${clockFormat.format(now)} JST`;
+        if (!data || !isFreshWeather(data)) {
+          scene = null;
+          weather = null;
+          this.dataset.weather = 'unavailable';
+          pre.textContent = blank;
+          button.hidden = true;
+          caption.textContent = data ? '東京駅付近 · 天気データの更新待ち' : '東京駅付近 · 天気を取得できません';
+          observed.textContent = data ? `最終データ ${clockFormat.format(new Date(data.observedAt * 1000))}` : '';
+          this.querySelector('figure')!.setAttribute('aria-label', caption.textContent);
+          sync();
+          return;
+        }
+        const next = selectWeatherScene(data);
+        if (next !== scene) {
+          scene = next;
+          weather = new scenes[next]();
+          pre.textContent = weather.render();
+        }
+        this.dataset.weather = next;
+        button.hidden = false;
+        caption.textContent = `東京駅付近 · ${data.description} ${data.temperature.toFixed(1)}℃`;
+        observed.textContent = `データ ${observedFormat.format(new Date(data.observedAt * 1000))}${failed ? ' · 更新を再試行中' : ''}`;
+        this.querySelector('figure')!.setAttribute('aria-label', `東京駅付近の天気：${data.description}。${sceneNames[next]}のアスキーアート`);
+        sync();
+      };
+      const refresh = async () => {
+        if (document.hidden || refreshing || performance.now() - lastAttempt < 600000) return;
+        refreshing = true;
+        lastAttempt = performance.now();
+        try {
+          const response = await fetch(this.dataset.weatherUrl!, {
+            signal: AbortSignal.any([controller.signal, AbortSignal.timeout(12000)]),
+          });
+          if (!response.ok) throw new Error('Weather unavailable');
+          data = parseWeather(await response.json());
+          failed = false;
+        } catch {
+          if (controller.signal.aborted) return;
+          failed = true;
+        } finally {
+          refreshing = false;
+        }
+        if (!controller.signal.aborted) update();
+      };
+      const onVisibility = () => {
+        sync();
+        if (!document.hidden) { update(); void refresh(); }
       };
       const toggle = () => { paused = !paused; sync(); };
       const onMotion = () => { paused = motion.matches; sync(); };
@@ -66,16 +139,24 @@ const still = new Rain().render();
       observer.observe(this);
       button.addEventListener('click', toggle);
       motion.addEventListener('change', onMotion);
-      document.addEventListener('visibilitychange', sync);
+      document.addEventListener('visibilitychange', onVisibility);
       window.addEventListener('pagehide', stop);
       window.addEventListener('pageshow', sync);
       sync();
+      clock.dateTime = new Date().toISOString();
+      clock.textContent = `${clockFormat.format(new Date())} JST`;
+      void refresh();
+      const clockTimer = window.setInterval(update, 30000);
+      const refreshTimer = window.setInterval(() => { void refresh(); }, 600000);
       this.cleanup = () => {
+        controller.abort();
+        clearInterval(clockTimer);
+        clearInterval(refreshTimer);
         stop();
         observer.disconnect();
         button.removeEventListener('click', toggle);
         motion.removeEventListener('change', onMotion);
-        document.removeEventListener('visibilitychange', sync);
+        document.removeEventListener('visibilitychange', onVisibility);
         window.removeEventListener('pagehide', stop);
         window.removeEventListener('pageshow', sync);
       };
@@ -126,4 +207,15 @@ const still = new Rain().render();
   }
   button:hover { color: var(--text-color); }
   button:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
+  .weather-details {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.25rem 0.5rem;
+    margin-top: 0.4rem;
+    color: var(--text-muted);
+    font-size: 0.65rem;
+  }
+  .weather-source { margin-top: 0.6rem; color: var(--text-muted); font-size: 0.7rem; line-height: 1.6; }
+  .weather-source span { display: block; }
 </style>
